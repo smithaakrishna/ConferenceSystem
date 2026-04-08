@@ -1,0 +1,39 @@
+target/
+.mvn/
+*.jar
+*.war
+*.ear
+*.zip
+*.tar.gz
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Build
+build/
+dist/
+*.class
+
+# Dependencies
+.m2/
+
+# Logs
+logs/
+*.log
+
+# Eclipse
+.classpath
+.project
+.settings/
+
+# Local environment
+.env
+*.properties.local
+
+# Upload files
+uploads/files/

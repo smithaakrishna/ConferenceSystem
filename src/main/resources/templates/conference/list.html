@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conferences - Conference Management System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            padding-top: 56px;
+            background-color: #f8f9fa;
+        }
+        .conference-card {
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,.1);
+            transition: transform .3s, box-shadow .3s;
+            height: 100%;
+        }
+        .conference-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,.2);
+        }
+        .conference-badge {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary fixed-top">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/">📋 Conference Management</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/dashboard">Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/conferences">Conferences</a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
+                            <span th:text="${session.userName}"></span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+                            <li><a class="dropdown-item" href="/profile">Profile</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="/auth/logout">Logout</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid py-4">
+        <!-- Search Section -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <h1 class="mb-3">🎯 Browse Conferences</h1>
+                <form class="d-flex gap-2" method="get" action="/conferences">
+                    <input class="form-control" type="search" name="keyword" placeholder="Search conferences..." 
+                           th:value="${keyword}">
+                    <button class="btn btn-primary" type="submit">Search</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Conferences Grid -->
+        <div class="row">
+            <div class="col-12" th:if="${conferences.isEmpty()}">
+                <div class="alert alert-info">No conferences available at the moment.</div>
+            </div>
+            
+            <div class="col-md-6 col-lg-4 mb-4" th:each="conference : ${conferences}">
+                <div class="card conference-card">
+                    <div class="card-body">
+                        <div class="conference-badge" th:text="${conference.status}"></div>
+                        
+                        <h5 class="card-title" th:text="${conference.title}"></h5>
+                        
+                        <p class="card-text text-muted" th:text="${#strings.abbreviate(conference.description, 100)}"></p>
+                        
+                        <div class="mb-2">
+                            <small class="text-muted">
+                                📍 <span th:text="${conference.location}"></span>
+                            </small>
+                        </div>
+                        
+                        <div class="mb-2">
+                            <small class="text-muted">
+                                📅 <span th:text="${#temporals.format(conference.conferenceDate, 'dd MMM yyyy HH:mm')}"></span>
+                            </small>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <small class="text-muted">
+                                💰 $<span th:text="${conference.registrationFee}"></span>
+                            </small>
+                        </div>
+                        
+                        <a th:href="@{/conferences/{id}(id=${conference.id})}" class="btn btn-primary w-100">View Details</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pagination -->
+        <nav aria-label="Page navigation" th:if="${conferences.totalPages > 1}">
+            <ul class="pagination justify-content-center">
+                <li class="page-item" th:classappend="${conferences.first} ? 'disabled'">
+                    <a class="page-link" th:href="@{/conferences(page=${conferences.number - 1}, keyword=${keyword})}">Previous</a>
+                </li>
+                
+                <li class="page-item active" th:each="i : ${#numbers.sequence(0, conferences.totalPages - 1)}">
+                    <a class="page-link" th:href="@{/conferences(page=${i}, keyword=${keyword})}" th:text="${i + 1}"
+                       th:classappend="${i == conferences.number} ? 'active'"></a>
+                </li>
+                
+                <li class="page-item" th:classappend="${conferences.last} ? 'disabled'">
+                    <a class="page-link" th:href="@{/conferences(page=${conferences.number + 1}, keyword=${keyword})}">Next</a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
